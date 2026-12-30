@@ -10,26 +10,28 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 
-// Elasticsearch bağlantı yapılandırması (Elastic.Clients.Elasticsearch DI null getiriyor web üzerinden bağlanıyor burada null getiriyor araştırılacak) Nest kütüphanesi ile DI yapılabiliyor.
-var node1 = new Uri("http://localhost:9200");
-var node2 = new Uri("https://localhost:9200");
+// Elasticsearch baÄŸlantÄ± yapÄ±landÄ±rmasÄ± (Elastic.Clients.Elasticsearch DI null getiriyor web Ã¼zerinden baÄŸlanÄ±yor burada null getiriyor araÅŸtÄ±rÄ±lacak) Nest kÃ¼tÃ¼phanesi ile DI yapÄ±labiliyor.
+// Parola ve sertifika izi depoda durmaz; README'deki kurulum adÄ±mÄ±yla verilir.
+string ReadSetting(string name) => builder.Configuration[$"Elasticsearch:{name}"] is { Length: > 0 } value
+    ? value
+    : throw new InvalidOperationException($"Elasticsearch:{name} ayarÄ± eksik. README dosyasÄ±ndaki Kurulum bÃ¶lÃ¼mÃ¼ne bakÄ±n.");
 
-var settings = new ConnectionSettings(node2)
-    .CertificateFingerprint("a93d3acb2605fe574bf0fbaf8953b74875269371ad3bf716f4394b9959f23753")
-    .BasicAuthentication("elastic", "123456")
+var settings = new ConnectionSettings(new Uri(ReadSetting("Url")))
+    .CertificateFingerprint(ReadSetting("CertificateFingerprint"))
+    .BasicAuthentication(ReadSetting("Username"), ReadSetting("Password"))
     .DefaultIndex("news");
 
 var client = new ElasticClient(settings);
 
-// Elasticsearch bağlantısı kontrol
+// Elasticsearch baÄŸlantÄ±sÄ± kontrol
 var response = await client.PingAsync();
 if (response.IsValid)
 {
-    Console.WriteLine("Elasticsearch'e başarıyla bağlanıldı.");
+    Console.WriteLine("Elasticsearch'e baÅŸarÄ±yla baÄŸlanÄ±ldÄ±.");
 }
 else
 {
-    Console.WriteLine("Elasticsearch bağlantısı başarısız.");
+    Console.WriteLine("Elasticsearch baÄŸlantÄ±sÄ± baÅŸarÄ±sÄ±z.");
     Console.WriteLine($"Hata: {response.DebugInformation}");
 }
 

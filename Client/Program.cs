@@ -3,9 +3,14 @@ using Nest;
 var builder = WebApplication.CreateBuilder(args);
 
 
-var settings = new ConnectionSettings(new Uri("https://localhost:9200"))
-    .CertificateFingerprint("a93d3acb2605fe574bf0fbaf8953b74875269371ad3bf716f4394b9959f23753")
-    .BasicAuthentication("elastic", "123456")
+// Parola ve sertifika izi depoda durmaz; README'deki kurulum adımıyla verilir.
+string ReadSetting(string name) => builder.Configuration[$"Elasticsearch:{name}"] is { Length: > 0 } value
+    ? value
+    : throw new InvalidOperationException($"Elasticsearch:{name} ayarı eksik. README dosyasındaki Kurulum bölümüne bakın.");
+
+var settings = new ConnectionSettings(new Uri(ReadSetting("Url")))
+    .CertificateFingerprint(ReadSetting("CertificateFingerprint"))
+    .BasicAuthentication(ReadSetting("Username"), ReadSetting("Password"))
     .DefaultIndex("news");
 var client = new ElasticClient(settings);
 

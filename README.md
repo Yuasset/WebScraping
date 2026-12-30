@@ -19,3 +19,13 @@ WebScraping ve Client olmak üzere 2 proje bulunmaktadır. Projeler birlikte ça
 * Nest ile ElasticSearch bağlantı ayarları hazırlandı ve veriler çekildi
 * Bootstrap ile card tipi arayüz hazırlandı veriler bu arayüze entegre edildi
 * arama kutusu eklendi ve javascript ile filtreleme işlevi kazandırıldı.
+
+# Kurulum
+Elasticsearch parolası depoda durmaz. İki proje de aynı gizli ayarları okur, bu yüzden bir kez vermek yeterlidir:
+
+```powershell
+dotnet user-secrets set "Elasticsearch:Password" "PAROLANIZ" --project WebScraping
+dotnet user-secrets set "Elasticsearch:CertificateFingerprint" "SERTIFIKA_IZI" --project WebScraping
+```
+
+Ayar eksikse uygulama açılmaz ve hangisinin eksik olduğunu yazar.
